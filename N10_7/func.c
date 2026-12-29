@@ -90,3 +90,44 @@ void quick_sort(double *a, int left, int right)
     quick_sort(a, left, j);
     quick_sort(a, i, right);
 }
+
+void generate(double *a, int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+        a[i] = rand() % 201 - 100;
+}
+
+int sort_check(const double *a, int n)
+{
+    int i;
+
+    for (i = 1; i < n; i++)
+        if (a[i - 1] > a[i]) return 0;
+    return 1;
+}
+
+int test_sort(double *a, int n)
+{
+    clock_t start, finish;
+
+    start = clock();
+    quick_sort(a, 0, n - 1);
+    finish = clock();
+
+    if (!sort_check(a, n))
+    {
+        printf("Not sorted\n");
+        return -1;
+    }
+    if (start == (clock_t)-1 || finish == (clock_t)-1)
+    {
+        printf("Timer error\n");
+        return -1;
+    }
+
+    printf("%d elements, sorted, %.6f seconds\n", n,
+           ((double)finish - (double)start) / CLOCKS_PER_SEC);
+    return 0;
+}

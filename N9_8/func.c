@@ -92,3 +92,48 @@ int count_sort(int *a, int n)
     free(count);
     return 0;
 }
+
+void generate(int *a, int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+        a[i] = rand() % 201 - 100;
+}
+
+int sort_check(const int *a, int n)
+{
+    int i;
+
+    for (i = 1; i < n; i++)
+        if (a[i - 1] > a[i]) return 0;
+    return 1;
+}
+
+int test_sort(int *a, int n)
+{
+    clock_t start, finish;
+
+    start = clock();
+    if (count_sort(a, n) != 0)
+    {
+        printf("Count sort error: check range and memory\n");
+        return -1;
+    }
+    finish = clock();
+
+    if (!sort_check(a, n))
+    {
+        printf("Not sorted\n");
+        return -1;
+    }
+    if (start == (clock_t)-1 || finish == (clock_t)-1)
+    {
+        printf("Timer error\n");
+        return -1;
+    }
+
+    printf("%d elements, sorted, %.6f seconds\n", n,
+           ((double)finish - (double)start) / CLOCKS_PER_SEC);
+    return 0;
+}

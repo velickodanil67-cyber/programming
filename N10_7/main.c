@@ -11,13 +11,37 @@ int main(void)
         return -1;
     }
 
-    quick_sort(a, 0, n - 1);
+    printf("File: ");
+    if (test_sort(a, n) != 0)
+    {
+        free(a);
+        return -2;
+    }
 
     if (write_array("output.txt", a, n) != 0)
     {
         printf("Write error\n");
         free(a);
-        return -2;
+        return -3;
+    }
+    free(a);
+
+    n = RANDOM_LEN;
+    a = malloc((size_t)n * sizeof(double));
+    if (a == NULL)
+    {
+        printf("Memory error\n");
+        return -4;
+    }
+
+    srand((unsigned int)time(NULL));
+    generate(a, n);
+
+    printf("Random: ");
+    if (test_sort(a, n) != 0)
+    {
+        free(a);
+        return -5;
     }
 
     free(a);

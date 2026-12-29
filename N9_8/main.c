@@ -11,9 +11,9 @@ int main(void)
         return -1;
     }
 
-    if (count_sort(a, n) != 0)
+    printf("File: ");
+    if (test_sort(a, n) != 0)
     {
-        printf("Sort error\n");
         free(a);
         return -2;
     }
@@ -23,6 +23,25 @@ int main(void)
         printf("Write error\n");
         free(a);
         return -3;
+    }
+    free(a);
+
+    n = RANDOM_LEN;
+    a = malloc((size_t)n * sizeof(int));
+    if (a == NULL)
+    {
+        printf("Memory error\n");
+        return -4;
+    }
+
+    srand((unsigned int)time(NULL));
+    generate(a, n);
+
+    printf("Random: ");
+    if (test_sort(a, n) != 0)
+    {
+        free(a);
+        return -5;
     }
 
     free(a);
