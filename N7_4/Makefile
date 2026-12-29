@@ -1,10 +1,17 @@
-CFLAGS = -Wall -Wextra -Wpedantic -Werror
+CC = gcc
 
-all: main_4.o mean_func.o
-	gcc main_4.o mean_func.o && rm -f main_4.o mean_func.o
+all: a.out
 
-main_4.o: main_4.c mean_func.h
-	gcc $(CFLAGS) -c main_4.c
+a.out: main.o func.o
+	$(CC) main.o func.o -o a.out
 
-mean_func.o: mean_func.c mean_func.h
-	gcc $(CFLAGS) -c mean_func.c
+main.o: main.c func.h
+	$(CC) -c main.c
+
+func.o: func.c func.h
+	$(CC) -c func.c
+
+clean:
+	rm -f main.o func.o a.out
+
+.PHONY: all clean

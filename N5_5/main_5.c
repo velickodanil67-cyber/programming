@@ -2,61 +2,54 @@
 
 int main(void)
 {
-    FILE *fin, *fout;
     int *a = NULL, *b = NULL;
-    int n = 0, m = 0;
-    int equal, proper_subset;
-    int status, written;
+    int n, m, a_in_b, b_in_a;
+    FILE *f;
 
-    fin = fopen("input_a.txt", "r");
-    if (fin == NULL)
+    if (read_array("input_a.txt", &a, &n) != 0)
     {
-        printf("File A open error\n");
-        return -1;
-    }
-    status = read_array(fin, &a, &n);
-    fclose(fin);
-    if (status != 0)
-    {
-        printf("Read A error\n");
+        printf("Cannot read input_a.txt\n");
         return -1;
     }
 
-    fin = fopen("input_b.txt", "r");
-    if (fin == NULL)
+    if (read_array("input_b.txt", &b, &m) != 0)
     {
-        printf("File B open error\n");
-        free(a);
-        return -1;
-    }
-    status = read_array(fin, &b, &m);
-    fclose(fin);
-    if (status != 0)
-    {
-        printf("Read B error\n");
+        printf("Cannot read input_b.txt\n");
         free(a);
         return -1;
     }
 
-    status = compare_sets(a, n, b, m, &equal, &proper_subset);
+    if (compare_sets(a, n, b, m, &a_in_b, &b_in_a) != 0)
+    {
+        printf("Comparison failed\n");
+        free(a);
+        free(b);
+        return -1;
+    }
     free(a);
     free(b);
-    if (status != 0)
+
+    f = fopen("output.txt", "w");
+    if (f == NULL)
     {
-        printf("Comparison error\n");
+        printf("Cannot open output.txt\n");
         return -1;
     }
 
-    fout = fopen("output.txt", "w");
-    if (fout == NULL)
+    fprintf(f, "Is A a subset of B? %d\n", a_in_b);
+    fprintf(f, "Is B a subset of A? %d\n", b_in_a);
+    fprintf(f, "Are A and B equal? %d\n", a_in_b && b_in_a);
+    fprintf(f, "Is A a proper subset of B? %d\n", a_in_b && !b_in_a);
+
+    if (ferror(f))
     {
-        printf("Output file error\n");
+        printf("Cannot write to output.txt\n");
+        fclose(f);
         return -1;
     }
-    written = fprintf(fout, "equal = %d\nproper_subset = %d\n", equal, proper_subset);
-    if (fclose(fout) != 0 || written < 0)
+    if (fclose(f) != 0)
     {
-        printf("Write error\n");
+        printf("Cannot close output.txt\n");
         return -1;
     }
     return 0;

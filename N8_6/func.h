@@ -1,5 +1,5 @@
-#ifndef BIT_FUNC_H
-#define BIT_FUNC_H
+#ifndef FUNC_H
+#define FUNC_H
 
 #include <stdio.h>
 

@@ -1,102 +1,62 @@
 #include "set_func.h"
 #include <limits.h>
-#include <stdint.h>
 
-int read_array(FILE *f, int **a, int *n)
+int read_array(const char *name, int **a, int *n)
 {
-    int count = 0;
-    int scan;
-    int i;
-    int value;
-    int *buf = NULL;
+    FILE *f = fopen(name, "r");
+    int len = 0, capacity = 2, scan;
+    int current, *buf, *tmp;
 
-    if (f == NULL || a == NULL || n == NULL)
+    if (f == NULL) return -1;
+    buf = malloc((size_t)capacity * sizeof(int));
+    if (buf == NULL)
     {
-        return -1;
+        fclose(f);
+        return -2;
     }
-    *a = NULL;
-    *n = 0;
 
-    while ((scan = fscanf(f, "%d", &value)) == 1)
+    while ((scan = fscanf(f, "%d", &current)) == 1)
     {
-        if (count == INT_MAX)
+        if (len == capacity)
         {
-            return -1;
+            if (capacity > INT_MAX / 2) break;
+            capacity *= 2;
+            tmp = realloc(buf, (size_t)capacity * sizeof(int));
+            if (tmp == NULL) break;
+            buf = tmp;
         }
-        count++;
+        buf[len] = current;
+        len++;
     }
     if (scan != EOF || ferror(f))
     {
+        free(buf);
+        fclose(f);
         return -1;
     }
-    if (count == 0)
-    {
-        return 0;
-    }
-
-    if ((size_t)count > SIZE_MAX / sizeof(int))
-    {
-        return -2;
-    }
-    if (fseek(f, 0L, SEEK_SET) != 0)
-    {
-        return -1;
-    }
-    buf = malloc((size_t)count * sizeof(int));
-    if (buf == NULL)
-    {
-        return -2;
-    }
-    for (i = 0; i < count; i++)
-    {
-        if (fscanf(f, "%d", &buf[i]) != 1)
-        {
-            free(buf);
-            return -1;
-        }
-    }
+    fclose(f);
     *a = buf;
-    *n = count;
+    *n = len;
     return 0;
 }
 
 int is_subset(const int *a, int n, const int *b, int m)
 {
-    int i;
-    int j;
+    int i, j;
 
     for (i = 0; i < n; i++)
     {
         for (j = 0; j < m; j++)
-        {
-            if (a[i] == b[j])
-            {
-                break;
-            }
-        }
-        if (j == m)
-        {
-            return 0;
-        }
+            if (a[i] == b[j]) break;
+        if (j == m) return 0;
     }
     return 1;
 }
 
 int compare_sets(const int *a, int n, const int *b, int m,
-                 int *equal, int *proper_subset)
+                 int *a_in_b, int *b_in_a)
 {
-    int a_in_b;
-    int b_in_a;
-
-    if (n < 0 || m < 0 || (n > 0 && a == NULL) || (m > 0 && b == NULL) ||
-        equal == NULL || proper_subset == NULL || equal == proper_subset)
-    {
-        return -1;
-    }
-
-    a_in_b = is_subset(a, n, b, m);
-    b_in_a = is_subset(b, m, a, n);
-    *equal = a_in_b && b_in_a;
-    *proper_subset = a_in_b && !b_in_a;
+    *a_in_b = is_subset(a, n, b, m);
+    *b_in_a = is_subset(b, m, a, n);
     return 0;
 }
